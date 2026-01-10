@@ -19,7 +19,8 @@ repositories {
 
 dependencies {
 
-    testImplementation 'org.testng:testng:6.9.10'
+    // https://mvnrepository.com/artifact/org.testng/testng
+testImplementation 'org.testng:testng:7.10.1'
 
     // https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java
     implementation 'org.seleniumhq.selenium:selenium-java:4.21.0'
@@ -77,3 +78,16 @@ test {
     dependsOn assemble
     mustRunAfter clean
 }
+
+tasks.withType(JavaCompile).configureEach {
+    doFirst {
+        println ">>> Compiling with Java version: " + System.getProperty("java.version")
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(11)
+    }
+}
+
