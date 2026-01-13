@@ -29,65 +29,88 @@ public class TestCases {
      * Follow `testCase01` `testCase02`... format or what is provided in
      * instructions
      */
-    @Test
-    public void testCase01() throws InterruptedException {
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        System.out.println("Hello World");
-        driver.get(
-                "https://docs.google.com/forms/d/e/1FAIpQLSep9LTMntH5YqIXa5nkiPKSs283kdwitBBhXWyZdAS-e4CxBQ/viewform");
-        WebElement name = driver
-                .findElement(By.xpath("//div[@class='rFrNMe k3kHxc RdH0ib yqQS1 zKHdkd']//input[@type='text']"));
-        name.sendKeys("Crio Learner");
-        WebElement ques1 = driver.findElement(By.xpath("//textarea[@aria-label='Your answer']"));
-        ques1.sendKeys("I want to be the best QA Engineer! 1710572021");
-        driver.findElement(By.xpath("//span[text()='0 - 2']")).click();
-        WebElement java = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[text()='Java']")));
-        WebElement selenium = wait
-                .until(ExpectedConditions.elementToBeClickable(By.xpath("//span[text()='Selenium']")));
-        WebElement springboot = driver.findElement(By.xpath("//div[@id='i40']"));
-        WebElement testng = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[text()='TestNG']")));
-        java.click();
-        selenium.click();
-        testng.click();
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("window.scrollBy(0,1700)", "");
-
-        // WebElement dropbox = driver.findElement(By.xpath("//div[@role='listbox']"));
-        WebElement dropdown = wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        By.xpath("//div[@role='listbox']")));
-        dropdown.click();
-
-        //WebElement Mr = driver.findElement(By.xpath("//div[@role='option']//span[text()='Mr']"));
-        WebElement mrOption = wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        By.xpath("//div[@role='option']//span[text()='Mr']")));
-        mrOption.click();
-
-        WebElement date = driver.findElement(By.xpath("//input[@type='date']"));
-        date.sendKeys("03012026");
-
-        WebElement timeHrs = driver.findElement(By.xpath("//input[@aria-label='Hour']"));
-        timeHrs.sendKeys("07");
-
-        WebElement timeMin = driver.findElement(By.xpath("//input[@aria-label='Minute']"));
-        timeMin.sendKeys("30");
-
-        driver.findElement(By.xpath("//span[text()='Submit']")).click();
-
-        Boolean status = wait.until(ExpectedConditions.urlContains("formResponse"));
-        WebElement succesMess = driver.findElement(By.xpath("//div[text()='Thanks for your response, Automation Wizard!']"));
-        String mess = succesMess.getText();
-        System.out.println(mess + "==> " + status);
-        System.out.println("Google registration successfull");
-        System.out.println("Closing browser");
-    }
 
     /*
      * Do not change the provided methods unless necessary, they will help in
      * automation and assessment
      */
+
+    @Test
+    public void testCase01() throws InterruptedException {
+        System.out.println("Testcase starts");
+        Wrappers wrapper = new Wrappers(driver);
+        wrapper.navigateToUrl(
+                "https://docs.google.com/forms/d/e/1FAIpQLSep9LTMntH5YqIXa5nkiPKSs283kdwitBBhXWyZdAS-e4CxBQ/viewform");
+        By nameLocator1 = By.xpath("//div[@class='rFrNMe k3kHxc RdH0ib yqQS1 zKHdkd']//input[@type='text']");
+
+        // WebElement name = driver.findElement(By.xpath("//div[@class='rFrNMe k3kHxc
+        // RdH0ib yqQS1 zKHdkd']//input[@type='text']"));
+        wrapper.enterText(nameLocator1, "Crio Learner");
+        System.out.println("Waiting for 3 mins.....");
+
+        Thread.sleep(3000);
+        long epoch = System.currentTimeMillis() / 1000;
+        By quesLocator = By.xpath("//textarea[@aria-label='Your answer']");
+        wrapper.enterText(quesLocator, "I want to be the best QA Engineer! " + epoch + "''");
+        System.out.println("Waiting for 3 mins.....");
+
+        Thread.sleep(3000);
+          System.out.println("Waiting for 3 mins.....");
+      
+        wrapper.radioButton("0 - 2");
+        Thread.sleep(3000);
+
+        wrapper.checkBox("java");
+        wrapper.checkBox("selenium");
+        wrapper.checkBox("testng");
+          System.out.println("Waiting for 3 mins.....");
+      
+        Thread.sleep(3000);
+
+        By dropdownLocator = By.xpath("//div[@role='listbox']//span[contains(text(),'Choose')]");
+        WebElement dropdwnEle = driver.findElement(dropdownLocator);
+        wrapper.scroll(driver.findElement(dropdownLocator));
+        wrapper.clickButtons(dropdwnEle);
+          System.out.println("Waiting for 3 mins.....");
+      
+        Thread.sleep(3000);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        try {
+            List<WebElement> options = wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(
+                    By.xpath("//div[contains(@class,'ncFHed')]//div[contains(@class,'OIC')]")));
+            wrapper.dropdownOptions(options, "Mr");
+
+        } catch (Exception e) {
+            System.out.println("failed");
+        }
+          System.out.println("Waiting for 3 mins.....");
+      
+        Thread.sleep(3000);
+
+        By dateLocator = By.xpath("//input[@type='date']");
+        String date = wrapper.getDateNdaysAgo(7);
+        System.out.println("Date is ====>" + date);
+        wrapper.enterText(dateLocator, date);
+        System.out.println("Waiting for 3 mins.....");
+        Thread.sleep(3000);
+
+        By hourLocator = (By.xpath("//input[@aria-label='Hour']"));
+        By minLocator = By.xpath("//input[@aria-label='Minute']");
+        wrapper.enterText(hourLocator, "07");
+        wrapper.enterText(minLocator, "30");
+        System.out.println("Waiting for 3 mins.....");
+
+        Thread.sleep(5000);
+
+        By submitLocator = By.xpath("//span[text()='Submit']");
+        wrapper.clickButtons(driver.findElement(submitLocator));
+        System.out.println("Waiting for 3 min.....");
+        WebElement mess=driver.findElement(By.xpath("//div[text()='Thanks for your response, Automation Wizard!']"));
+
+        System.out.println("Success Message is ========>" + mess.getText());
+
+    }
+
     @BeforeTest
     public void startBrowser() {
         System.setProperty("java.util.logging.config.file", "logging.properties");
